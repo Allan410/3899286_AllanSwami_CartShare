@@ -1,0 +1,100 @@
+/* Base & Flexbox Helpers */
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+.brand-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+  background-color: #e7f1ff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Responsive CSS Grid for Main Workspace */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.65fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 991.98px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Real-Time Activity Log Feed */
+.activity-card {
+  position: sticky;
+  top: 1.25rem;
+}
+
+.activity-feed {
+  max-height: 540px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.activity-item {
+  padding: 0.65rem 0.85rem;
+  border-left: 3px solid #0d6efd;
+  background-color: #f8f9fa;
+  border-radius: 0 8px 8px 0;
+  font-size: 0.88rem;
+}
+
+.activity-item.log-add {
+  border-left-color: #198754;
+}
+
+.activity-item.log-remove {
+  border-left-color: #dc3545;
+}
+
+.activity-item.log-join {
+  border-left-color: #0d6efd;
+}
+
+/* Member Split Cards */
+.split-pill {
+  background-color: #f8f9fa;
+  border: 1px solid #dee2e6;
+  border-radius: 10px;
+  padding: 0.65rem 0.9rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Print Media Rules */
+.print-only {
+  display: none;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .receipt-paper {
+    border: 1px solid #333;
+    padding: 20px;
+    max-width: 100%;
+  }
+}

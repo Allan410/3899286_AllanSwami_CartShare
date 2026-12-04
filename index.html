@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CartShare — Collaborative Shopping Ecosystem</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-light">
+
+  <!-- Top Navbar (Hidden during print) -->
+  <nav class="navbar navbar-dark bg-dark shadow-sm no-print">
+    <div class="container">
+      <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#">
+        <i class="bi bi-cart4 text-warning fs-4"></i>
+        <span>CartShare</span>
+      </a>
+      <div id="navRoomControls" class="d-none align-items-center gap-2 flex-wrap">
+        <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle px-3 py-2">
+          <i class="bi bi-broadcast me-1"></i> Live Tab Sync On
+        </span>
+        <span class="badge bg-warning text-dark px-3 py-2 fs-6" id="navRoomBadge">Room: ----</span>
+        <span class="text-white-50 small ms-1" id="navUserLabel"></span>
+        <button class="btn btn-outline-light btn-sm ms-2" id="leaveRoomBtn">
+          <i class="bi bi-box-arrow-right me-1"></i> Leave Room
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- VIEW 1: Room Access (Create or Join) -->
+  <main class="container py-5 no-print" id="authSection">
+    <div class="row justify-content-center">
+      <div class="col-md-7 col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4">
+          <div class="card-body p-4 p-md-5">
+            <div class="text-center mb-4">
+              <div class="brand-icon mx-auto mb-3">
+                <i class="bi bi-people-fill fs-2 text-primary"></i>
+              </div>
+              <h1 class="h4 fw-bold mb-1">Join a Shared Cart Room</h1>
+              <p class="text-muted small mb-0">
+                Coordinate group orders, hit free-shipping thresholds, and split costs transparently.
+              </p>
+            </div>
+
+            <form id="roomAccessForm" novalidate>
+              <div class="mb-3">
+                <label for="userNameInput" class="form-label fw-semibold">Your Display Name</label>
+                <input type="text" class="form-control form-control-lg" id="userNameInput"
+                       placeholder="e.g., Allan" required maxlength="25" />
+              </div>
+
+              <div class="mb-3">
+                <label for="roomCodeInput" class="form-label fw-semibold">Room Code</label>
+                <div class="input-group input-group-lg">
+                  <input type="text" class="form-control text-uppercase" id="roomCodeInput"
+                         placeholder="e.g., CS-4821" required maxlength="10" />
+                  <button type="button" class="btn btn-outline-secondary" id="generateCodeBtn"
+                          title="Generate a new room code">
+                    <i class="bi bi-magic"></i> New
+                  </button>
+                </div>
+                <div class="form-text">
+                  Click <strong>New</strong> to create a room, or enter an existing code in a 2nd tab to collaborate.
+                </div>
+              </div>
+
+              <div id="authError" class="alert alert-danger py-2 small d-none" role="alert"></div>
+
+              <button type="submit" class="btn btn-primary btn-lg w-100 fw-semibold mt-2">
+                Enter Shared Room <i class="bi bi-arrow-right ms-1"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: Collaborative Cart Dashboard (Hidden during print) -->
+  <main class="container py-4 d-none no-print" id="dashboardSection">
+
+    <!-- Top Room Banner + Delivery Threshold Tracker -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+              <h2 class="h4 fw-bold mb-0">Room <span class="text-primary" id="displayRoomCode">----</span></h2>
+              <button class="btn btn-sm btn-outline-primary" id="copyCodeBtn">
+                <i class="bi bi-clipboard me-1"></i> Copy Code
+              </button>
+            </div>
+            <p class="text-muted small mb-0 mt-1">
+              Active Participants: <span id="participantsList" class="fw-semibold text-dark"></span>
+            </p>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button class="btn btn-dark" id="printReceiptBtn">
+              <i class="bi bi-printer me-1"></i> Print Audit Receipt
+            </button>
+          </div>
+        </div>
+
+        <!-- Free Delivery Threshold Progress Bar -->
+        <div class="threshold-box p-3 rounded-3 bg-light border">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <span class="fw-semibold small" id="thresholdStatusText">
+              Add $75.00 more to unlock Free Shipping!
+            </span>
+            <span class="fw-bold small text-primary" id="thresholdFraction">$0.00 / $75.00</span>
+          </div>
+          <div class="progress" style="height: 10px;">
+            <div id="thresholdProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-warning"
+                 role="progressbar" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main CSS Grid Workspace: Left (Add + Cart + Split) | Right (Real-Time Activity Log) -->
+    <div class="dashboard-grid">
+      <!-- Left Column -->
+      <div class="d-flex flex-column gap-4">
+
+        <!-- Add Item Form -->
+        <div class="card border-0 shadow-sm rounded-4">
+          <div class="card-header bg-white border-0 pt-4 px-4 pb-0">
+            <h3 class="h6 fw-bold text-uppercase text-muted mb-0">
+              <i class="bi bi-plus-circle me-1 text-primary"></i> Add Item to Shared Cart
+            </h3>
+          </div>
+          <div class="card-body p-4">
+            <form id="addItemForm" class="row g-3">
+              <div class="col-sm-5">
+                <label for="itemNameInput" class="form-label small fw-semibold">Item Name</label>
+                <input type="text" class="form-control" id="itemNameInput" placeholder="e.g., Coffee Beans" required />
+              </div>
+              <div class="col-6 col-sm-2">
+                <label for="itemQtyInput" class="form-label small fw-semibold">Qty</label>
+                <input type="number" class="form-control" id="itemQtyInput" value="1" min="1" max="99" required />
+              </div>
+              <div class="col-6 col-sm-3">
+                <label for="itemPriceInput" class="form-label small fw-semibold">Unit Price ($)</label>
+                <input type="number" class="form-control" id="itemPriceInput" placeholder="12.50" step="0.01" min="0.01" required />
+              </div>
+              <div class="col-sm-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100 fw-semibold">Add</button>
+              </div>
+            </form>
+
+            <!-- Quick Sample Presets for Rapid Testing -->
+            <div class="mt-3 pt-2 border-top d-flex align-items-center gap-2 flex-wrap">
+              <span class="text-muted small">Quick Add:</span>
+              <button type="button" class="btn btn-sm btn-outline-secondary quick-add-btn"
+                      data-name="Whole Milk (1 Gal)" data-price="4.50">+ Milk ($4.50)</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary quick-add-btn"
+                      data-name="Sourdough Bread" data-price="5.25">+ Bread ($5.25)</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary quick-add-btn"
+                      data-name="Olive Oil (1L)" data-price="18.00">+ Olive Oil ($18.00)</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary quick-add-btn"
+                      data-name="Snack Party Pack" data-price="24.00">+ Snacks ($24.00)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Shared Cart Table -->
+        <div class="card border-0 shadow-sm rounded-4">
+          <div class="card-header bg-white border-0 pt-4 px-4 pb-2 d-flex justify-content-between align-items-center">
+            <h3 class="h6 fw-bold text-uppercase text-muted mb-0">
+              <i class="bi bi-bag-check me-1 text-primary"></i> Shared Cart Items (<span id="cartItemCount">0</span>)
+            </h3>
+            <button class="btn btn-sm btn-outline-danger" id="clearCartBtn">Clear Cart</button>
+          </div>
+          <div class="card-body p-4 pt-2">
+            <div class="table-responsive">
+              <table class="table align-middle mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Item</th>
+                    <th>Added By</th>
+                    <th class="text-center">Qty</th>
+                    <th class="text-end">Unit</th>
+                    <th class="text-end">Subtotal</th>
+                    <th class="text-end">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="cartTableBody">
+                  <tr>
+                    <td colspan="6" class="text-center text-muted py-4">
+                      Your shared cart is empty. Add an item above to get started!
+                    </td>
+                  </tr>
+                </tbody>
+                <tfoot class="table-light fw-bold">
+                  <tr>
+                    <td colspan="4" class="text-end">Cart Total:</td>
+                    <td class="text-end text-primary fs-5" id="cartGrandTotal">$0.00</td>
+                    <td></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fair Expense Split Breakdown -->
+        <div class="card border-0 shadow-sm rounded-4">
+          <div class="card-header bg-white border-0 pt-4 px-4 pb-2">
+            <h3 class="h6 fw-bold text-uppercase text-muted mb-0">
+              <i class="bi bi-pie-chart me-1 text-primary"></i> Per-Member Expense Split
+            </h3>
+          </div>
+          <div class="card-body p-4 pt-2">
+            <div id="memberSplitList" class="row g-2">
+              <p class="text-muted small mb-0">Add items to see each member's exact share.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Real-Time Activity Log -->
+      <div class="card border-0 shadow-sm rounded-4 activity-card">
+        <div class="card-header bg-white border-0 pt-4 px-4 pb-2 d-flex justify-content-between align-items-center">
+          <h3 class="h6 fw-bold text-uppercase text-muted mb-0">
+            <i class="bi bi-activity me-1 text-success"></i> Real-Time Activity Log
+          </h3>
+          <span class="badge bg-light text-secondary border" id="logCountBadge">0 events</span>
+        </div>
+        <div class="card-body p-4 pt-2">
+          <ul class="list-unstyled activity-feed mb-0" id="activityLogList"></ul>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 3: Audit-Ready Printable Receipt (Visible ONLY when printing via @media print) -->
+  <section id="printReceiptSection" class="print-only container py-4">
+    <div class="receipt-paper">
+      <div class="text-center border-bottom pb-3 mb-3">
+        <h1 class="h3 fw-bold mb-1">CartShare — Group Order Audit Receipt</h1>
+        <p class="mb-0 small">Room Code: <strong id="printRoomCode">----</strong> | Generated: <span id="printTimestamp"></span></p>
+        <p class="mb-0 small">Participants: <span id="printParticipants"></span></p>
+      </div>
+
+      <h2 class="h6 fw-bold text-uppercase mb-2">1. Itemized Purchase Summary</h2>
+      <table class="table table-bordered table-sm mb-4">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Item Description</th>
+            <th>Added By</th>
+            <th class="text-center">Qty</th>
+            <th class="text-end">Unit Price</th>
+            <th class="text-end">Total</th>
+          </tr>
+        </thead>
+        <tbody id="printItemsBody"></tbody>
+        <tfoot>
+          <tr>
+            <th colspan="5" class="text-end">Merchandise Subtotal:</th>
+            <th class="text-end" id="printSubtotal">$0.00</th>
+          </tr>
+          <tr>
+            <th colspan="5" class="text-end">Delivery Fee Status ($75.00 Threshold):</th>
+            <th class="text-end" id="printShippingStatus">Standard</th>
+          </tr>
+          <tr>
+            <th colspan="5" class="text-end">Grand Total:</th>
+            <th class="text-end" id="printGrandTotal">$0.00</th>
+          </tr>
+        </tfoot>
+      </table>
+
+      <h2 class="h6 fw-bold text-uppercase mb-2">2. Member Expense Split Settlement</h2>
+      <table class="table table-bordered table-sm mb-4">
+        <thead>
+          <tr>
+            <th>Member Name</th>
+            <th class="text-center">Items Added</th>
+            <th class="text-end">Amount Owed</th>
+          </tr>
+        </thead>
+        <tbody id="printSplitBody"></tbody>
+      </table>
+
+      <div class="text-center small text-muted border-top pt-3">
+        Audit-ready receipt generated via CartShare Collaborative Shopping Ecosystem.
+      </div>
+    </div>
+  </section>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
