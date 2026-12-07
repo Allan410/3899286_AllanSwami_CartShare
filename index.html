@@ -113,9 +113,9 @@
         <div class="threshold-box p-3 rounded-3 bg-light border">
           <div class="d-flex justify-content-between align-items-center mb-1">
             <span class="fw-semibold small" id="thresholdStatusText">
-              Add $75.00 more to unlock Free Shipping!
+              Add ₹999.00 more to unlock Free Shipping!
             </span>
-            <span class="fw-bold small text-primary" id="thresholdFraction">$0.00 / $75.00</span>
+            <span class="fw-bold small text-primary" id="thresholdFraction">₹0.00 / ₹999.00</span>
           </div>
           <div class="progress" style="height: 10px;">
             <div id="thresholdProgressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-warning"
@@ -141,15 +141,15 @@
             <form id="addItemForm" class="row g-3">
               <div class="col-sm-5">
                 <label for="itemNameInput" class="form-label small fw-semibold">Item Name</label>
-                <input type="text" class="form-control" id="itemNameInput" placeholder="e.g., Coffee Beans" required />
+                <input type="text" class="form-control" id="itemNameInput" placeholder="e.g., Filter Coffee Powder" required />
               </div>
               <div class="col-6 col-sm-2">
                 <label for="itemQtyInput" class="form-label small fw-semibold">Qty</label>
                 <input type="number" class="form-control" id="itemQtyInput" value="1" min="1" max="99" required />
               </div>
               <div class="col-6 col-sm-3">
-                <label for="itemPriceInput" class="form-label small fw-semibold">Unit Price ($)</label>
-                <input type="number" class="form-control" id="itemPriceInput" placeholder="12.50" step="0.01" min="0.01" required />
+                <label for="itemPriceInput" class="form-label small fw-semibold">Unit Price (₹)</label>
+                <input type="number" class="form-control" id="itemPriceInput" placeholder="150.00" step="0.01" min="0.01" required />
               </div>
               <div class="col-sm-2 d-flex align-items-end">
                 <button type="submit" class="btn btn-primary w-100 fw-semibold">Add</button>
@@ -160,13 +160,13 @@
             <div class="mt-3 pt-2 border-top d-flex align-items-center gap-2 flex-wrap">
               <span class="text-muted small">Quick Add:</span>
               <button type="button" class="btn btn-sm btn-outline-secondary quick-add-btn"
-                      data-name="Whole Milk (1 Gal)" data-price="4.50">+ Milk ($4.50)</button>
+                      data-name="Toned Milk (1L)" data-price="68.00">+ Milk (₹68.00)</button>
               <button type="button" class="btn btn-sm btn-outline-secondary quick-add-btn"
-                      data-name="Sourdough Bread" data-price="5.25">+ Bread ($5.25)</button>
+                      data-name="Whole Wheat Bread" data-price="55.00">+ Bread (₹55.00)</button>
               <button type="button" class="btn btn-sm btn-outline-secondary quick-add-btn"
-                      data-name="Olive Oil (1L)" data-price="18.00">+ Olive Oil ($18.00)</button>
+                      data-name="Groundnut Oil (1L)" data-price="185.00">+ Oil (₹185.00)</button>
               <button type="button" class="btn btn-sm btn-outline-secondary quick-add-btn"
-                      data-name="Snack Party Pack" data-price="24.00">+ Snacks ($24.00)</button>
+                      data-name="Party Snack Combo" data-price="250.00">+ Snacks (₹250.00)</button>
             </div>
           </div>
         </div>
@@ -202,7 +202,7 @@
                 <tfoot class="table-light fw-bold">
                   <tr>
                     <td colspan="4" class="text-end">Cart Total:</td>
-                    <td class="text-end text-primary fs-5" id="cartGrandTotal">$0.00</td>
+                    <td class="text-end text-primary fs-5" id="cartGrandTotal">₹0.00</td>
                     <td></td>
                   </tr>
                 </tfoot>
@@ -267,15 +267,15 @@
         <tfoot>
           <tr>
             <th colspan="5" class="text-end">Merchandise Subtotal:</th>
-            <th class="text-end" id="printSubtotal">$0.00</th>
+            <th class="text-end" id="printSubtotal">₹0.00</th>
           </tr>
           <tr>
-            <th colspan="5" class="text-end">Delivery Fee Status ($75.00 Threshold):</th>
+            <th colspan="5" class="text-end">Delivery Fee Status (₹999.00 Threshold):</th>
             <th class="text-end" id="printShippingStatus">Standard</th>
           </tr>
           <tr>
             <th colspan="5" class="text-end">Grand Total:</th>
-            <th class="text-end" id="printGrandTotal">$0.00</th>
+            <th class="text-end" id="printGrandTotal">₹0.00</th>
           </tr>
         </tfoot>
       </table>

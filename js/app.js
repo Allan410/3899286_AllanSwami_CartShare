@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const FREE_SHIPPING_THRESHOLD = 75.0;
+  const FREE_SHIPPING_THRESHOLD = 999.0;
   const SESSION_KEY = "cartshare_active_session";
 
   // DOM Elements
@@ -41,6 +41,16 @@
   const logCountBadge = document.getElementById("logCountBadge");
   const activityLogList = document.getElementById("activityLogList");
 
+  // Indian Rupee Formatter (₹ with en-IN comma grouping)
+  const inrFormatter = new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+
+  const formatMoney = (amount) => inrFormatter.format(Number(amount));
+
   // Helpers
   const getRoomStorageKey = (code) => `cartshare_room_${code.toUpperCase()}`;
 
@@ -52,8 +62,6 @@
       '"': "&quot;",
       "'": "&#39;"
     }[ch]));
-
-  const formatMoney = (amount) => `$${Number(amount).toFixed(2)}`;
 
   const getCurrentTime = () =>
     new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -294,7 +302,7 @@
   // Print Audit Receipt
   const populatePrintReceipt = (room, subtotal, memberTotals) => {
     document.getElementById("printRoomCode").textContent = room.roomCode;
-    document.getElementById("printTimestamp").textContent = new Date().toLocaleString();
+    document.getElementById("printTimestamp").textContent = new Date().toLocaleString("en-IN");
     document.getElementById("printParticipants").textContent = room.members.join(", ");
 
     const printItemsBody = document.getElementById("printItemsBody");
@@ -319,8 +327,8 @@
     const freeUnlocked = subtotal >= FREE_SHIPPING_THRESHOLD;
     document.getElementById("printSubtotal").textContent = formatMoney(subtotal);
     document.getElementById("printShippingStatus").textContent = freeUnlocked
-      ? "FREE SHIPPING UNLOCKED ($0.00)"
-      : `Below $${FREE_SHIPPING_THRESHOLD.toFixed(2)} minimum`;
+      ? "FREE SHIPPING UNLOCKED (₹0.00)"
+      : `Below ${formatMoney(FREE_SHIPPING_THRESHOLD)} minimum`;
     document.getElementById("printGrandTotal").textContent = formatMoney(subtotal);
 
     const printSplitBody = document.getElementById("printSplitBody");
